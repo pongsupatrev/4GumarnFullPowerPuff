@@ -1,7 +1,13 @@
-<<<<<<< HEAD
-# 4GumarnFullPowerPuff
-Painumnae Softend Project
-=======
+## สมาชิก
+| ลำดับ | ชื่อ–นามสกุล | รหัสนักศึกษา | GitHub Username |
+|------|--------------|--------------|-----------------|
+| 1 | นายพงศ์สุพัฒน์ เดิมพันธ์ | 663380392-0 | @pongsupatrev |
+| 2 | นายจักรพรรดิ ภวิจิตร | 663380377-6 | @6633803776 |
+| 3 | นางสาวอมลธิรา เขาวงษ์ | 663380412-0 | @Amonthira |
+| 4 | นางสาวตติยา  บุตรเฟื้อย | 663380594-8 | @TatiyaButfuay |
+| 5 | นายปรเมศวร์ พุทธทองศรี | 663380606-7 | @porametpu |
+| 6 | นางสาวภัทราวดี ส่องศรีโรจน์ | 663380610-6 | @Fahnueaeiei |
+
 # Pai Nam Nae - A Safe Ride Sharing App
 
 <!-- A safe ride-sharing application with a **Nuxt.js** frontend and **Express.js** backend, powered by **Prisma** ORM and **PostgreSQL**. -->
@@ -10,14 +16,14 @@ Painumnae Softend Project
 
 - [Features](#features)
 - [Tech Stack](#tech-stack)
-- [Map API Used](#map-api-used)
+- [Google Maps APIs Used](#google-maps-apis-used)
 - [Prerequisites](#prerequisites)
 - [Security & Rate Limiting](#security--rate-limiting)
 - [Installation](#installation)
 - [Environment Variables](#environment-variables)
 - [Database Setup](#database-setup)
 - [Running the Application](#running-the-application)
-- [Admin Account](#admin-account)
+- [Robot Framework Testing](#robot-framework-testing)
 - [API Endpoints](#api-endpoints)
 - [License](#license)
 - [Contact](#contact)
@@ -49,14 +55,20 @@ Painumnae Softend Project
 - **Image Storage:** Cloudinary
 - **Validation:** Zod
 - **API Docs:** Swagger (Swagger UI Express, Swagger JSDoc)
-- **Map:** Longdo Map API
 
-## Map API Used
+## Google Maps APIs Used
 
-- **Longdo Map API**
-  - Geocode / Reverse Geocode
-  - Search / Suggest
-  - Directions
+- **Backend**
+  - Geocoding API
+  - Directions API
+  - Distance Matrix API
+
+- **Frontend**
+  - Maps JavaScript API
+  - Places API
+  - Places API (New)
+  - Geocoding API
+  - Distance Matrix API
 
 ## Prerequisites
 
@@ -64,7 +76,7 @@ Painumnae Softend Project
 - npm or yarn
 - PostgreSQL instance
 - Cloudinary Account (for API Key, Secret, and Cloud Name)
-- Longdo Map API Key
+- Google Maps API Keys (for both frontend and backend)
 
 <!-- ## Security & Rate Limiting
 
@@ -76,7 +88,7 @@ Painumnae Softend Project
 1.  **Clone the repository**
 
     ```bash
-    git clone https://github.com/Pai-Nam-Nae-A-Safe-Ride-Sharing/PaiNamNaeWebApp.git
+    git clone https://github.com/porametpu/4GumarnFullPowerPuff.git
     cd PaiNamNaeWebApp
     ```
 
@@ -85,6 +97,8 @@ Painumnae Softend Project
     ```bash
     cd backend
     npm install
+    npm install node-cron
+    npm install socket.io socket.io-client
     ```
 
 3.  **Install frontend dependencies**
@@ -92,11 +106,12 @@ Painumnae Softend Project
     ```bash
     cd ../frontend
     npm install
+    npm install socket.io-client
     ```
 
 ## Environment Variables
 
-Create a `.env` file in the `backend` directory with the following (สามารถดูตัวอย่างจาก `backend/.env.example`):
+Create a `.env` file in the `backend` directory with the following:
 
 ```ini
 # Server
@@ -113,21 +128,13 @@ CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 
-# Longdo Map API Key (Backend)
-LONGDO_MAP_API_KEY=your_longdo_map_api_key
+# Google Maps API Key (Backend)
+GOOGLE_MAPS_API_KEY=your_google_maps_api_key_for_backend
+NUXT_PUBLIC_LONGDO_MAP_API_KEY=your_google_maps_api_key_for_backend
+LONGDO_MAP_API_KEY=your_google_maps_api_key_for_backend
 
-# Admin (auto-create on backend start)
-ADMIN_EMAIL=admin@example.com
-ADMIN_USERNAME=admin123
-ADMIN_PASSWORD=123456789
-ADMIN_FIRST_NAME=System
-ADMIN_LAST_NAME=Administrator
-```
-
-Create a `.env` file in the `frontend` directory with the following (ดูตัวอย่างจาก `frontend/.env.example`):
-
-```ini
-NUXT_PUBLIC_LONGDO_MAP_API_KEY=your_longdo_map_api_key
+# Google Maps API Key (Frontend)
+NUXT_PUBLIC_GOOGLE_MAPS_API_KEY=your_google_maps_api_key_for_frontend
 ```
 
 ## Database Setup
@@ -158,16 +165,70 @@ NUXT_PUBLIC_LONGDO_MAP_API_KEY=your_longdo_map_api_key
     npm run dev # starts Nuxt.js on http://localhost:3001
     ```
 
-## Admin Account
+## Robot Framework Testing
 
-ระบบจะสร้าง Admin อัตโนมัติเมื่อเริ่ม backend ถ้ามีการตั้งค่าใน `backend/.env` ครบ:
-- `ADMIN_EMAIL`
-- `ADMIN_USERNAME`
-- `ADMIN_PASSWORD`
-- `ADMIN_FIRST_NAME` (optional)
-- `ADMIN_LAST_NAME` (optional)
+This project includes an end-to-end Robot Framework test file at `DeleteUser.robot`.
 
-ถ้ามีผู้ใช้เดิมที่ email/username ตรงกัน ระบบจะยกระดับเป็น ADMIN ให้โดยอัตโนมัติ
+### 1) Install Robot Framework
+
+```bash
+cd /path/to/project
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install --upgrade pip
+python3 -m pip install robotframework robotframework-seleniumlibrary
+```
+
+Note:
+- Make sure Google Chrome is installed.
+- Selenium 4 can manage browser drivers automatically on first run.
+
+### 2) Start backend and frontend
+
+Run both services before executing tests:
+
+```bash
+# terminal 1
+cd backend
+npm run dev
+```
+
+```bash
+# terminal 2
+cd frontend
+npm run dev
+```
+
+### 3) Run tests
+
+Set login credentials via environment variables:
+
+```bash
+cd /path/to/project
+TEST_EMAIL='your@email.com' TEST_PASSWORD='yourpassword' robot -d reports DeleteUser.robot
+```
+
+Run only the wrong-email scenario:
+
+```bash
+TEST_EMAIL='your@email.com' TEST_PASSWORD='yourpassword' robot -d reports -t "TC1 - Delete Account With Wrong Email" DeleteUser.robot
+```
+
+Run only the correct-email scenario:
+
+```bash
+TEST_EMAIL='your@email.com' TEST_PASSWORD='yourpassword' robot -d reports -t "TC2 - Delete Account With Correct Email" DeleteUser.robot
+```
+
+Warning:
+- `TC2 - Delete Account With Correct Email` will submit an actual delete-account request for that user. Use a test account only.
+
+### 4) Test report files
+
+After each run, reports are generated in:
+- `reports/report.html`
+- `reports/log.html`
+- `reports/output.xml`
 
 ## API Endpoints
 
@@ -270,6 +331,14 @@ Visit [**http://localhost:3000/documentation**](http://localhost:3000/documentat
 - `GET /metrics` – Expose Prometheus-compatible metrics.
 - `GET /documentation` - Access the Swagger UI API documentation page.
 
+### Chat
+- `GET /booking/:bookingId` - Get Chat Room.
+- `GET /history` - Get My Chat Rooms.
+- `GET /:roomId/messages` - Get Messages.
+- `POST /:roomId/messages` - Send Messages.
+- `POST /:roomId/messages/image` - Upload Images & Send Image Message.
+- `POST /:roomId/read` - markAsRead.
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
@@ -284,4 +353,3 @@ For questions or feedback, reach out to:
 **Email:**
 - [jonathandoillon2002@gmail.com](mailto:jonathandoillon2002@gmail.com)
 - [seth.s@kkumail.com](mailto:seth.s@kkumail.com)
->>>>>>> b863e9d (update)
